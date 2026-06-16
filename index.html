@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BriefCast — AI · Crypto · Ciberseguridad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #12121a;
+            --bg3: #1a1a2e;
+            --accent: #00f5d4;
+            --accent2: #7b61ff;
+            --accent3: #ff6b6b;
+            --accent-ai: #7b61ff;
+            --accent-sec: #00f5d4;
+            --accent-btc: #f7931a;
+            --text: #e0e0e0;
+            --text-dim: #8888aa;
+            --border: #2a2a3e;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ── PARTICLES CANVAS ── */
+        #particles {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            z-index:0; pointer-events:none;
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-track { background:var(--bg); }
+        ::-webkit-scrollbar-thumb { background:var(--accent2); border-radius:3px; }
+
+        /* ── HEADER ── */
+        header {
+            position: relative; z-index:10;
+            min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 2rem;
+        }
+        header::before {
+            content: ''; position: absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.15) 0%, transparent 70%);
+            pointer-events:none;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border: 1px solid var(--accent);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            animation: fadeSlideUp 1s 0.3s both;
+        }
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #fff 0%, var(--accent2) 40%, var(--accent) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeSlideUp 1s 0.5s both;
+        }
+        .hero-sub {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: var(--text-dim);
+            margin-top: 1rem;
+            max-width: 600px;
+            animation: fadeSlideUp 1s 0.7s both;
+        }
+        .hero-stats {
+            display: flex; gap: 2.5rem; margin-top: 2.5rem;
+            animation: fadeSlideUp 1s 0.9s both;
+        }
+        .hero-stat { text-align:center; }
+        .hero-stat-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem; font-weight:700;
+            color: var(--accent);
+        }
+        .hero-stat-label {
+            font-size:0.75rem; color:var(--text-dim);
+            text-transform:uppercase; letter-spacing:0.1em; margin-top:0.2rem;
+        }
+        .scroll-indicator {
+            position: absolute; bottom:2rem;
+            animation: fadeSlideUp 1s 1.2s both;
+        }
+        .scroll-indicator span {
+            display:block;
+            width:24px; height:40px;
+            border:2px solid var(--text-dim);
+            border-radius:12px;
+            position:relative;
+        }
+        .scroll-indicator span::after {
+            content:''; display:block;
+            width:4px; height:8px;
+            background:var(--accent);
+            border-radius:2px;
+            position:absolute; top:6px; left:50%; transform:translateX(-50%);
+            animation: scrollDot 2s infinite;
+        }
+        @keyframes scrollDot {
+            0% { opacity:1; transform:translateX(-50%) translateY(0); }
+            100% { opacity:0; transform:translateX(-50%) translateY(16px); }
+        }
+
+        /* ── FILTER BAR ── */
+        .filter-bar {
+            position: sticky; top:0; z-index:20;
+            background: rgba(10,10,15,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex; align-items:center; gap:1rem;
+            flex-wrap: wrap;
+        }
+        .filter-bar .logo {
+            font-weight:800; font-size:1.1rem;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-right:auto;
+        }
+        .filter-btn {
+            padding:0.4rem 1rem;
+            border:1px solid var(--border);
+            border-radius:100px;
+            background:transparent;
+            color:var(--text-dim);
+            font-size:0.8rem; font-weight:500;
+            cursor:pointer;
+            transition:all 0.3s;
+            font-family:'Inter',sans-serif;
+        }
+        .filter-btn:hover { border-color:var(--accent2); color:var(--text); }
+        .filter-btn.active {
+            background: var(--accent2); color:#fff; border-color:var(--accent2);
+        }
+        .filter-btn[data-cat="ai"].active { background:var(--accent-ai); border-color:var(--accent-ai); }
+        .filter-btn[data-cat="security"].active { background:var(--accent-sec); border-color:var(--accent-sec); color:#000; }
+        .filter-btn[data-cat="bitcoin"].active { background:var(--accent-btc); border-color:var(--accent-btc); color:#000; }
+
+        /* ── MAIN CONTENT ── */
+        main {
+            position:relative; z-index:5;
+            max-width: 1000px; margin: 0 auto; padding: 3rem 1.5rem 6rem;
+        }
+
+        /* ── CATEGORY SECTION ── */
+        .category-section { margin-bottom: 4rem; }
+        .category-title {
+            display:flex; align-items:center; gap:0.75rem;
+            font-size:1.5rem; font-weight:700;
+            margin-bottom:1.5rem; padding-bottom:0.75rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .category-title .icon { font-size:1.6rem; }
+        .category-title[data-cat="ai"] { border-color:var(--accent-ai); }
+        .category-title[data-cat="security"] { border-color:var(--accent-sec); }
+        .category-title[data-cat="bitcoin"] { border-color:var(--accent-btc); }
+
+        /* ── NEWS CARD ── */
+        .news-grid {
+            display: grid; gap:1rem;
+        }
+        .news-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+            opacity:0; transform:translateY(20px);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .news-card::before {
+            content: ''; position: absolute; top:0; left:0;
+            width:3px; height:100%;
+            transition: all 0.3s;
+        }
+        .news-card[data-cat="ai"]::before { background:var(--accent-ai); }
+        .news-card[data-cat="security"]::before { background:var(--accent-sec); }
+        .news-card[data-cat="bitcoin"]::before { background:var(--accent-btc); }
+
+        .news-card:hover {
+            border-color: rgba(255,255,255,0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+        .news-card.visible { opacity:1; transform:translateY(0); }
+        .news-card.hidden { display:none; }
+
+        .news-date {
+            font-size:0.7rem; font-weight:500; text-transform:uppercase;
+            letter-spacing:0.08em; color:var(--text-dim);
+            margin-bottom:0.3rem;
+        }
+        .news-card .cat-tag {
+            display:inline-block;
+            padding:0.15rem 0.6rem;
+            border-radius:4px;
+            font-size:0.65rem; font-weight:600; text-transform:uppercase;
+            letter-spacing:0.05em; margin-bottom:0.6rem;
+        }
+        .cat-tag.ai { background:rgba(123,97,255,0.2); color:var(--accent-ai); }
+        .cat-tag.security { background:rgba(0,245,212,0.15); color:var(--accent-sec); }
+        .cat-tag.bitcoin { background:rgba(247,147,26,0.2); color:var(--accent-btc); }
+
+        .news-card h3 {
+            font-size:1.05rem; font-weight:600;
+            margin-bottom:0.4rem;
+            line-height:1.4;
+        }
+        .news-card p {
+            font-size:0.9rem; color:var(--text-dim);
+            line-height:1.6;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            position:relative; z-index:5;
+            text-align:center; padding:3rem 2rem;
+            border-top:1px solid var(--border);
+            color:var(--text-dim); font-size:0.85rem;
+        }
+        footer span { color:var(--accent); }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeSlideUp {
+            from { opacity:0; transform:translateY(24px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width:600px) {
+            .filter-bar { padding:0.75rem 1rem; gap:0.5rem; }
+            .filter-btn { font-size:0.7rem; padding:0.3rem 0.7rem; }
+            .hero-stats { gap:1.5rem; }
+            .news-card { padding:1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── PARTICLES ─── -->
+    <canvas id="particles"></canvas>
+
+    <!-- ─── HEADER ─── -->
+    <header>
+        <div class="hero-badge">📡 Daily Briefing</div>
+        <h1 class="hero-title">BriefCast</h1>
+        <p class="hero-sub">
+            Tu dosis curada de <strong>Inteligencia Artificial</strong>, 
+            <strong>Ciberseguridad</strong> y <strong>Bitcoin &amp; Crypto</strong>.
+            Extraído de los briefs matutinos generados por Albert 🧠
+        </p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="hero-stat-num">18</div>
+                <div class="hero-stat-label">Artículos</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-num">3</div>
+                <div class="hero-stat-label">Categorías</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-num">3</div>
+                <div class="hero-stat-label">Briefs</div>
+            </div>
+        </div>
+        <div class="scroll-indicator"><span></span></div>
+    </header>
+
+    <!-- ─── FILTER ─── -->
+    <nav class="filter-bar">
+        <div class="logo">BriefCast</div>
+        <button class="filter-btn active" data-cat="all">Todas</button>
+        <button class="filter-btn" data-cat="ai">🤖 AI</button>
+        <button class="filter-btn" data-cat="security">🔒 Ciberseguridad</button>
+        <button class="filter-btn" data-cat="bitcoin">₿ Bitcoin</button>
+    </nav>
+
+    <!-- ─── MAIN ─── -->
+    <main id="content">
+
+        <!-- ============ AI ============ -->
+        <section class="category-section" data-cat="ai">
+            <h2 class="category-title" data-cat="ai"><span class="icon">🤖</span> Inteligencia Artificial</h2>
+            <div class="news-grid">
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Microsoft Build 2026: El año de la IA Agentic</h3>
+                    <p>Microsoft presentó su apuesta por agentes autónomos de IA que no solo responden prompts, sino que planean, razonan y ejecutan tareas multi-paso por sí mismos.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>IA local y super-apps: la nueva frontera empresarial</h3>
+                    <p>COMPUTEX 2026 marcó el giro de la IA en la nube hacia modelos locales (on-device) con agentes autónomos con control del sistema, según análisis de multiplicalia.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Regulación UE de IA a semanas de entrar en vigor</h3>
+                    <p>El AI Act europeo comienza a aplicarse el 2 de agosto de 2026, exigiendo transparencia y gobernanza en sistemas de alto riesgo. Las empresas tienen semanas para cumplir.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Apple reconstruye Siri desde cero</h3>
+                    <p>La nueva Siri entiende contexto de pantalla, ejecuta acciones multi-paso y mantiene memoria conversacional. El despliegue más grande de IA en la historia, llegando a más de 1,000 millones de dispositivos.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Anthropic bajo fuego por restricciones geográficas en Claude</h3>
+                    <p>La empresa limitó acceso a sus nuevos modelos tras alarmismo sobre jailbreaks avanzados. Se desata un debate global sobre gobernanza de IA versus accesibilidad.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Jeff Bezos respalda "Prometheus AI"</h3>
+                    <p>Su primer proyecto desde Amazon. No es otro chatbot: busca usar IA para diseñar, simular y manufacturar productos físicos. Apunta directamente a la ingeniería industrial.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Moonshot AI lanza Kimi Work (China)</h3>
+                    <p>Plataforma desktop que coordina cientos de agentes de IA simultáneamente. Enfoque local-first para privacidad de datos. Investigación, análisis y automatización de reportes.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Google Gemini Live Translate</h3>
+                    <p>Traducción de voz en tiempo real, rompiendo barreras de idioma. Google se suma a la guerra de asistentes inteligentes con esta nueva funcionalidad.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>WWDC 2026: Siri AI renacida, iOS 27 y la despedida de Tim Cook</h3>
+                    <p>Apple presentó Siri completamente reconstruida con sus Foundation Models más Google Gemini, integración contextual profunda en todo el ecosistema. Último WWDC de Cook como CEO.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Anthropic lanza Claude Fable 5 — su modelo más potente</h3>
+                    <p>Mientras su CEO exige regulación vinculante para IA de frontera, Anthropic suelta su modelo público más fuerte. SemiAnalysis reveló que los planes premium ($200/mes) le cuestan a Anthropic hasta $8,000/mes en compute real.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Guerra de precios: OpenAI considera recortes drásticos en API</h3>
+                    <p>Según WSJ, OpenAI prepara reducciones agresivas anticipándose a Anthropic, justo antes de su salida a bolsa. Los márgenes se comprimen mientras compiten por usuarios intensivos.</p>
+                </article>
+
+                <article class="news-card" data-cat="ai" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag ai">AI</span>
+                    <h3>Oracle bate récords pero cae en bolsa</h3>
+                    <p>$19B en ingresos trimestrales, backlog de $638B (+363% interanual), pero el mercado castigó su apuesta masiva en infraestructura de IA. La paradoja del gasto en IA continúa.</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ============ CIBERSEGURIDAD ============ -->
+        <section class="category-section" data-cat="security">
+            <h2 class="category-title" data-cat="security"><span class="icon">🔒</span> Ciberseguridad</h2>
+            <div class="news-grid">
+
+                <article class="news-card" data-cat="security" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>Microsoft Patch Tuesday récord: 200 fallos corregidos, 5 zero-days</h3>
+                    <p>La actualización de junio incluye 33 vulnerabilidades críticas y un exploit activo en Exchange Server (CVE-2026-42897) que permite ejecutar JavaScript vía Outlook Web Access. Urge parchar.</p>
+                </article>
+
+                <article class="news-card" data-cat="security" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>ServiceNow expuso datos de clientes por fallo en API</h3>
+                    <p>Atacantes explotaron un endpoint REST no autenticado para consultar datos sensibles de instancias empresariales, incluyendo tickets IT, información de empleados y activos. ServiceNow parcheó el 5 de junio.</p>
+                </article>
+
+                <article class="news-card" data-cat="security" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>Chrome 149 corrige récord de 429 vulnerabilidades</h3>
+                    <p>Incluye 22 críticas y 87 de alta severidad. El fallo más grave: CVE-2026-10881 (CVSS 9.6), lectura/escritura out-of-bounds en ANGLE con potencial de escape de sandbox mediante una página HTML.</p>
+                </article>
+
+                <article class="news-card" data-cat="security" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>Campaña UNC3753: vishing + intrusión física contra el sector financiero</h3>
+                    <p>Mandiant revela que el grupo Luna Moth suplanta a IT corporativo por teléfono, usa RMM tools como AnyDesk y Zoho Assist para acceso persistente. Cuando lo remoto falla, envían intrusos físicos a las oficinas.</p>
+                </article>
+
+                <article class="news-card" data-cat="security" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>Violación a Tchap, la plataforma cifrada del gobierno francés</h3>
+                    <p>Usada por más de 300,000 funcionarios. Atacantes accedieron mediante una cuenta comprometida. Basada en protocolo Matrix, la brecha expone los riesgos de la mensajería gubernamental.</p>
+                </article>
+
+                <article class="news-card" data-cat="security" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>KPMG retira informe de IA por "alucinaciones" del sistema</h3>
+                    <p>Un recordatorio violento de que la IA en ciberseguridad no se puede dejar sin supervisión humana. El informe contenía inexactitudes graves generadas por los propios modelos de IA.</p>
+                </article>
+
+                <article class="news-card" data-cat="security" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag security">Ciberseguridad</span>
+                    <h3>Amazon (Jassy) expresa preocupación por modelo de Anthropic</h3>
+                    <p>El CEO de Amazon señaló riesgos potenciales que podrían haber contribuido al escrutinio gubernamental de la tecnología. La tensión entre regulación e innovación se intensifica.</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ============ BITCOIN & CRYPTO ============ -->
+        <section class="category-section" data-cat="bitcoin">
+            <h2 class="category-title" data-cat="bitcoin"><span class="icon">₿</span> Bitcoin &amp; Crypto</h2>
+            <div class="news-grid">
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>BTC cotiza alrededor de $45,000; ETH en $3,500</h3>
+                    <p>Capitalización total del mercado cripto: ~$2.1 billones. El mercado muestra volatilidad pero resiliencia pese al escrutinio regulatorio global.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Acuerdo de paz EE.UU.-Irán podría impulsar el crypto</h3>
+                    <p>Analistas anticipan que la estabilidad geopolítica y la reapertura del Estrecho de Ormuz podrían aumentar la inversión en activos digitales como diversificación de portafolio.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>ETFs de bitcoin registraron la mayor salida mensual de 2026</h3>
+                    <p>Las instituciones cerraron mayo con fuertes retiros, aunque junio históricamente es positivo para BTC (+2.58% de retorno mediano). El mercado espera un catalizador.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-16">
+                    <div class="news-date">16 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Cumbre del G7 discute regulación de criptomonedas</h3>
+                    <p>Los líderes del G7 en Evian abordan el papel de las monedas digitales en la economía global y posibles marcos regulatorios. Tema central en la agenda económica.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Trump declara acuerdo de paz con Irán: BTC sube a $65,695</h3>
+                    <p>La desescalada geopolítica disparó el riesgo-on. BTC subió 2.08% a $65,695. El Estrecho de Ormuz reabriría el viernes. Señal macro bullish para crypto si se consolida.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>SpaceX confirma 18,712 BTC en tesorería ($1,290M)</h3>
+                    <p>Su IPO de $75,000M a valuación de $1.75T llevará exposición a Bitcoin a los mercados públicos. Preocupación por posible drenaje de liquidez del crypto hacia la oferta pública.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Dificultad de minería colapsa 10.09% — caída histórica</h3>
+                    <p>Una de las caídas más grandes en la historia de la red Bitcoin. Mineros apagando operaciones no rentables. El costo de minar un BTC (~$84K) supera ampliamente el precio spot. Señal contraria de posible fondo.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-15">
+                    <div class="news-date">15 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Zimbabwe exige registro obligatorio de negocios crypto</h3>
+                    <p>Nuevas regulaciones buscan formalizar el sector en África. Señal mixta: legitimidad por un lado, control estatal por el otro. El movimiento regulatorio global se acelera.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Bitcoin cotiza a $64,457 — 10% abajo de máximos de mayo</h3>
+                    <p>Ha bajado ~10% desde máximos de mayo. El mercado muestra cautela con ETF outflows, distribución de whales y ruptura de canal alcista como señales de alerta.</p>
+                </article>
+
+                <article class="news-card" data-cat="bitcoin" data-date="2026-06-14">
+                    <div class="news-date">14 Jun 2026</div>
+                    <span class="cat-tag bitcoin">Crypto</span>
+                    <h3>Predicción junio: rango $58K–$84K con vientos en contra</h3>
+                    <p>DailyForex proyecta un mes volátil. ETF outflows, distribución de whales y ruptura de canal alcista marcan las señales de alerta. El mercado espera un catalizador para definir dirección.</p>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Generado por <span>🧠 Albert</span> — Analista experto en AI, Ciberseguridad y Bitcoin</p>
+        <p style="margin-top:0.3rem; font-size:0.75rem; color:var(--text-dim); opacity:0.6;">
+            Briefs matutinos · 14–16 Junio 2026
+        </p>
+    </footer>
+
+    <script>
+        // ─── PARTICLES ───
+        (function() {
+            const canvas = document.getElementById('particles');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouse = { x: 0, y: 0 };
+            let animId;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const COLORS = ['#7b61ff', '#00f5d4', '#f7931a', '#ff6b6b'];
+
+            class Particle {
+                constructor() { this.reset(); }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.speedY = (Math.random() - 0.5) * 0.4;
+                    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+                    this.alpha = Math.random() * 0.4 + 0.1;
+                    this.pulse = Math.random() * Math.PI * 2;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.pulse += 0.02;
+                    const dx = mouse.x - this.x;
+                    const dy = mouse.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        this.x -= dx * 0.002;
+                        this.y -= dy * 0.002;
+                    }
+                    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size + Math.sin(this.pulse) * 0.5, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = this.alpha * (0.8 + Math.sin(this.pulse) * 0.2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            function initParticles() {
+                const count = Math.min(Math.floor(canvas.width * canvas.height / 8000), 80);
+                particles = Array.from({ length: count }, () => new Particle());
+            }
+            initParticles();
+            window.addEventListener('resize', initParticles);
+
+            function drawConnections() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(123, 97, 255, ${0.08 * (1 - dist / 150)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                drawConnections();
+                animId = requestAnimationFrame(animate);
+            }
+            animate();
+
+            document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+            document.addEventListener('touchmove', e => {
+                if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
+            });
+
+            window.__cleanupParticles = () => cancelAnimationFrame(animId);
+        })();
+
+        // ─── FILTER BUTTONS ───
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.news-card');
+        const sections = document.querySelectorAll('.category-section');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const cat = btn.dataset.cat;
+
+                cards.forEach(card => {
+                    if (cat === 'all' || card.dataset.cat === cat) {
+                        card.classList.remove('hidden');
+                        card.classList.add('visible');
+                    } else {
+                        card.classList.add('hidden');
+                        card.classList.remove('visible');
+                    }
+                });
+
+                sections.forEach(section => {
+                    const sectionCat = section.dataset.cat;
+                    if (cat === 'all' || sectionCat === cat) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // ─── SCROLL REVEAL ───
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        cards.forEach((card, i) => {
+            card.style.transitionDelay = `${(i % 5) * 0.05}s`;
+            observer.observe(card);
+        });
+
+        // ─── KEYBOARD SHORTCUT ───
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1') filterBtns[0].click();
+            if (e.key === '2') filterBtns[1].click();
+            if (e.key === '3') filterBtns[2].click();
+            if (e.key === '4') filterBtns[3].click();
+        });
+
+        console.log('%c🧠 BriefCast by Albert', 'font-size:24px; font-weight:bold; color:#7b61ff;');
+        console.log('%cAI · Ciberseguridad · Bitcoin — 18 artículos de 3 briefs', 'font-size:14px; color:#00f5d4;');
+    </script>
+</body>
+</html>
